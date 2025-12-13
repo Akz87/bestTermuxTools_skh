@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i-Sultan OS | Enterprise Command</title>
+    <!-- Importing regal fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js for visuals -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- Marked for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            /* Sovereign Palette */
+            --navy-deep: #020617;
+            --navy: #0F172A;
+            --navy-light: #1E293B;
+            --gold: #D4AF37;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+            --gold-dim: #997B1A;
+            --white: #F8FAFC;
+            --green: #10B981;
+            --red: #EF4444;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(212, 175, 55, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--navy-deep);
+            background-image: radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 20%);
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* App-like feel */
+            height: 100vh;
+        }
+
+        /* --- SIDEBAR NAVIGATION --- */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 90px;
+            background: var(--navy);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.5);
+        }
+
+        .brand-icon {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: var(--gold);
+            margin-bottom: 50px;
+            cursor: pointer;
+            text-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        .nav-item {
+            width: 55px;
+            height: 55px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: rgba(255,255,255,0.4);
+            border: 1px solid transparent;
+            font-size: 1.5rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.05));
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content {
+            margin-left: 90px;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- PREMIUM HEADER --- */
+        .header {
+            background: var(--navy);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100px;
+        }
+
+        .header-left h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--white);
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header-left span { color: var(--gold); }
+
+        .project-meta {
+            display: flex;
+            gap: 30px;
+            margin-top: 5px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .meta-item strong { color: var(--gold); margin-right: 5px; }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .project-select-container {
+            position: relative;
+        }
+
+        .project-selector {
+            background: var(--navy-light);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--white);
+            padding: 12px 40px 12px 20px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            appearance: none;
+            outline: none;
+            min-width: 250px;
+            transition: border-color 0.3s;
+        }
+        
+        .project-selector:focus { border-color: var(--gold); }
+        
+        .project-select-arrow {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold);
+            pointer-events: none;
+        }
+
+        .add-project-btn {
+            background: var(--gold);
+            color: var(--navy-deep);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .add-project-btn:hover { background: var(--white); box-shadow: 0 0 15px var(--gold-glow); }
+
+        /* --- SCROLLABLE WORKSPACE --- */
+        .workspace {
+            padding: 30px;
+            overflow-y: auto;
+            height: calc(100vh - 100px);
+        }
+
+        /* --- DASHBOARD GRIDS --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 25px;
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s, transform 0.4s;
+        }
+
+        .grid-container.active { 
+            display: grid; 
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card {
+            background: var(--navy-light);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.03);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.5;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 15px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: var(--gold);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- SPECIFIC MODULE STYLES --- */
+        
+        /* Stats */
+        .stat-card { grid-column: span 3; text-align: center; }
+        .stat-value { font-size: 2.8rem; font-weight: 700; margin: 10px 0; font-family: 'Inter', sans-serif; }
+        .stat-label { color: rgba(255,255,255,0.5); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Charts & Feeds */
+        .chart-card { grid-column: span 8; height: 450px; }
+        .feed-card { grid-column: span 4; height: 450px; display: flex; flex-direction: column; }
+        
+        .feed-list { overflow-y: auto; flex-grow: 1; padding-right: 5px; }
+        .feed-item {
+            padding: 15px;
+            border-left: 2px solid var(--gold);
+            background: rgba(255,255,255,0.02);
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            border-radius: 0 8px 8px 0;
+            transition: background 0.2s;
+        }
+        .feed-item:hover { background: rgba(255,255,255,0.05); }
+        .feed-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 5px; }
+
+        /* Agents */
+        .agent-grid { grid-column: span 12; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+        .agent-card {
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+        .agent-card:hover { 
+            transform: translateY(-10px); 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4); 
+            border-color: var(--gold);
+        }
+        .agent-avatar { 
+            width: 80px; height: 80px; border-radius: 50%; 
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid var(--gold);
+            margin: 0 auto 15px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+        .agent-role { color: rgba(255,255,255,0.5); font-size: 0.8rem; margin-bottom: 15px; }
+        .agent-btn {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .agent-btn:hover { background: var(--gold); color: var(--navy); }
+
+        /* Marketplace & BOQ */
+        .boq-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .boq-table th { text-align: left; color: rgba(255,255,255,0.4); padding: 15px; border-bottom: 1px solid var(--gold-dim); font-weight: 500; }
+        .boq-table td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .trend-up { color: var(--red); }
+        .trend-down { color: var(--green); }
+        
+        .marketplace-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
+            gap: 15px; 
+        }
+        .market-item {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+        .market-item:hover { border-color: var(--gold); }
+        .badge-live {
+            position: absolute; top: 10px; right: 10px;
+            background: var(--red); color: white;
+            font-size: 0.6rem; padding: 2px 6px; border-radius: 4px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* Site Ops (Sub-Contractors) */
+        .ops-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; grid-column: span 12; }
+        .ops-btn {
+            background: var(--navy);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex; align-items: center; gap: 15px;
+        }
+        .ops-btn:hover { border-color: var(--green); background: rgba(16, 185, 129, 0.05); }
+        .ops-icon { font-size: 2rem; background: rgba(255,255,255,0.05); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            justify-content: center; align-items: center;
+        }
+        .modal {
+            background: var(--navy-light);
+            border: 1px solid var(--gold);
+            width: 700px; max-width: 90%; max-height: 85vh;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.2);
+            display: flex; flex-direction: column;
+        }
+        .modal-header {
+            padding: 25px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-body { padding: 30px; overflow-y: auto; line-height: 1.6; color: #e2e8f0; }
+        .modal-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: right; }
+        
+        /* Loading Spinner */
+        .loader {
+            width: 48px; height: 48px;
+            border: 5px solid rgba(212, 175, 55, 0.3);
+            border-bottom-color: var(--gold);
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Markdown Styles within AI Response */
+        .ai-content h3 { color: var(--gold); margin-top: 15px; margin-bottom: 10px; font-size: 1.1rem; }
+        .ai-content ul { padding-left: 20px; margin-bottom: 15px; }
+        .ai-content li { margin-bottom: 5px; }
+        .ai-content strong { color: var(--white); }
+
+        /* Action Buttons */
+        .action-btn {
+            background: var(--gold); color: var(--navy-deep);
+            padding: 10px 20px; border-radius: 6px;
+            font-weight: 600; border: none; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn:hover { background: var(--white); }
+        
+        .action-btn.secondary {
+            background: transparent; color: var(--gold); border: 1px solid var(--gold);
+        }
+        .action-btn.secondary:hover { background: rgba(212, 175, 55, 0.1); }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+        <div class="brand-icon" title="i-Sultan OS">iS</div>
+        <div class="nav-item active" onclick="nav('dashboard', this)" title="Command Center">📊</div>
+        <div class="nav-item" onclick="nav('agents', this)" title="Council of Agents">👥</div>
+        <div class="nav-item" onclick="nav('siteops', this)" title="Site Operations">👷</div>
+        <div class="nav-item" onclick="nav('procurement', this)" title="Marketplace & BOQ">🛒</div>
+        <div class="nav-item" onclick="nav('tenders', this)" title="Tendering">📑</div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        
+        <!-- DYNAMIC HEADER -->
+        <header class="header">
+            <div class="header-left">
+                <h1>i-SULTAN <span>OS</span></h1>
+                <div class="project-meta" id="projectMeta">
+                    <div class="meta-item"><strong>Location:</strong> Cape Town CBD</div>
+                    <div class="meta-item"><strong>Value:</strong> R 85.4M</div>
+                    <div class="meta-item"><strong>Status:</strong> Structural Phase (42%)</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="project-select-container">
+                    <select class="project-selector" id="projectSelect" onchange="updateProject()">
+                        <option value="alpha">Project Alpha: Midrand Residential</option>
+                        <option value="beta" selected>Project Beta: Cape Harbour Tower</option>
+                        <option value="gamma">Project Gamma: Stellies Earthworks</option>
+                    </select>
+                    <span class="project-select-arrow">▼</span>
+                </div>
+                <button class="add-project-btn" onclick="openModal('New Project', 'Enter project details to initialize a new i-Sultan workspace.')" title="Add New Project">+</button>
+            </div>
+        </header>
+
+        <div class="workspace">
+            
+            <!-- TAB 1: DASHBOARD -->
+            <div id="dashboard" class="grid-container active">
+                <div class="stat-card card">
+                    <div class="card-title">Project Health</div>
+                    <div class="stat-value" style="color:var(--green)">98%</div>
+                    <div class="stat-label">Optimal Performance</div>
+                </div>
+                <div class="stat-card card">
+                    <div class="card-title">Cash Flow</div>
+                    <div class="stat-value" style="color:var(--gold)">R 12.5M</div>
+                    <div class="stat-label">Certificate 04 Paid</div>
+                </div>
+                <div class="stat-card card">
+                    <div class="card-title">Safety (DSTI)</div>
+                    <div class="stat-value">14</div>
+                    <div class="stat-label">Logs Today</div>
+                </div>
+                <div class="stat-card card">
+                    <div class="card-title">Live Risks</div>
+                    <div class="stat-value" style="color:var(--red)">2</div>
+                    <div class="stat-label">Wind Delay Forecast</div>
+                </div>
+
+                <!-- Financial Chart -->
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <div class="card-title">📈 Financial Velocity</div>
+                        <button class="action-btn secondary" style="padding: 5px 10px; font-size:0.8rem">Export Report</button>
+                    </div>
+                    <canvas id="financeChart"></canvas>
+                </div>
+
+                <!-- Live Feed -->
+                <div class="feed-card card">
+                    <div class="card-header">
+                        <div class="card-title">📡 Live Site Feed</div>
+                    </div>
+                    <div class="feed-list" id="liveFeed">
+                        <!-- JS populated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: AGENTS -->
+            <div id="agents" class="grid-container">
+                <div class="card" style="grid-column: span 12; text-align:center; padding: 40px; background:linear-gradient(180deg, rgba(30,41,59,0.8), rgba(15,23,42,1))">
+                    <h2 style="color:var(--gold); font-family:'Cinzel'; font-size:2rem; margin-bottom:10px;">The Council of Intelligence</h2>
+                    <p style="color:rgba(255,255,255,0.6)">Generative AI Agents powered by Gemini 1.5 Pro</p>
+                </div>
+                
+                <div class="agent-grid" style="grid-column: span 12;">
+                    <!-- Agent 1 -->
+                    <div class="card agent-card">
+                        <div class="agent-avatar">🦅</div>
+                        <h3>The Scout</h3>
+                        <div class="agent-role">Market Intelligence</div>
+                        <button class="agent-btn" onclick="askAI('Scout', 'Find the cheapest steel suppliers in Paarden Eiland available immediately.')">✨ Consult</button>
+                    </div>
+                    <!-- Agent 2 -->
+                    <div class="card agent-card">
+                        <div class="agent-avatar">🔒</div>
+                        <h3>The Sentinel</h3>
+                        <div class="agent-role">Risk & Safety</div>
+                        <button class="agent-btn" onclick="askAI('Sentinel', 'Check the DSTI logs for working at heights today.')">✨ Consult</button>
+                    </div>
+                    <!-- Agent 3 -->
+                    <div class="card agent-card">
+                        <div class="agent-avatar">📊</div>
+                        <h3>Quartermaster</h3>
+                        <div class="agent-role">Procurement</div>
+                        <button class="agent-btn" onclick="askAI('Quartermaster', 'Draft a negotiation email for the 5% cement hike.')">✨ Consult</button>
+                    </div>
+                    <!-- Agent 4 -->
+                    <div class="card agent-card">
+                        <div class="agent-avatar">⚙️</div>
+                        <h3>The Engineer</h3>
+                        <div class="agent-role">Technical</div>
+                        <button class="agent-btn" onclick="askAI('Engineer', 'What is the curing time for 30MPA concrete at 15 degrees Celsius?')">✨ Consult</button>
+                    </div>
+                    <!-- Agent 5 -->
+                    <div class="card agent-card">
+                        <div class="agent-avatar">👑</div>
+                        <h3>The Sultan</h3>
+                        <div class="agent-role">Governance</div>
+                        <button class="agent-btn" onclick="askAI('Sultan', 'Give me an executive summary of Project Beta for the investors.')">✨ Consult</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: SITE OPS (SUB-CONTRACTORS) -->
+            <div id="siteops" class="grid-container">
+                <div class="card" style="grid-column: span 8;">
+                    <div class="card-header">
+                        <div class="card-title">👷 Sub-Contractor Portal</div>
+                        <div class="stat-label">Site Access: <span style="color:var(--green)">OPEN</span></div>
+                    </div>
+                    <div class="ops-grid" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:20px;">
+                        <div class="ops-btn" onclick="openModal('Daily Diary Log', 'Sub-Contractor: GVK Concrete\nDate: 2025-12-09\n\nLog activities, weather conditions, and staff count.')">
+                            <div class="ops-icon">📝</div>
+                            <div>
+                                <h3>Daily Site Diary</h3>
+                                <p style="font-size:0.8rem; opacity:0.6">Log staff, weather, and progress.</p>
+                            </div>
+                        </div>
+                        <div class="ops-btn" onclick="openModal('DSTI & Toolbox Talk', 'Upload signed register for morning toolbox talk regarding: Crane Safety.')">
+                            <div class="ops-icon">🦺</div>
+                            <div>
+                                <h3>HSE & DSTI</h3>
+                                <p style="font-size:0.8rem; opacity:0.6">Safety checks and attendance.</p>
+                            </div>
+                        </div>
+                        <div class="ops-btn" onclick="openModal('Material Requisition', 'Request stock from stores.')">
+                            <div class="ops-icon">🧱</div>
+                            <div>
+                                <h3>Material Booking</h3>
+                                <p style="font-size:0.8rem; opacity:0.6">Request cement, bricks, sand.</p>
+                            </div>
+                        </div>
+                        <div class="ops-btn" onclick="openModal('Plant Hire Request', 'Request excavator or crane time.')">
+                            <div class="ops-icon">🚜</div>
+                            <div>
+                                <h3>Plant Hire Book</h3>
+                                <p style="font-size:0.8rem; opacity:0.6">Book crane slot or TLB.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="grid-column: span 4;">
+                    <div class="card-header">
+                        <div class="card-title">📋 Today's Registers</div>
+                    </div>
+                    <div class="feed-item" style="border-left-color: var(--green);">
+                        <div style="font-weight:bold;">Plumbing Team A</div>
+                        <div class="feed-meta">Safe to Start • 07:30 AM</div>
+                    </div>
+                    <div class="feed-item" style="border-left-color: var(--green);">
+                        <div style="font-weight:bold;">Electrical Team</div>
+                        <div class="feed-meta">Safe to Start • 07:45 AM</div>
+                    </div>
+                    <div class="feed-item" style="border-left-color: var(--red);">
+                        <div style="font-weight:bold;">Rigging Team</div>
+                        <div class="feed-meta">PENDING DSTI • STOPPED</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: MARKETPLACE & BOQ -->
+            <div id="procurement" class="grid-container">
+                <div class="card" style="grid-column: span 8;">
+                    <div class="card-header">
+                        <div class="card-title">📜 The Living BOQ</div>
+                        <div class="stat-label">Cost Index: <span style="color:var(--red)">+1.2%</span></div>
+                    </div>
+                    <table class="boq-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Qty</th>
+                                <th>Rate</th>
+                                <th>Market Trend</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Ready Mix Concrete (30MPA)</td>
+                                <td>150 m3</td>
+                                <td>R 1,450</td>
+                                <td class="trend-down">▼ R 1,420</td>
+                                <td><button class="action-btn" onclick="showToast('Order Placed: Ready Mix')">BUY</button></td>
+                            </tr>
+                            <tr>
+                                <td>Y12 Rebar (High Tensile)</td>
+                                <td>4 Ton</td>
+                                <td>R 14,200</td>
+                                <td class="trend-up">▲ R 14,800</td>
+                                <td><button class="action-btn secondary" onclick="askAI('Quartermaster', 'Negotiate steel price')">Agent</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card" style="grid-column: span 4;">
+                    <div class="card-header">
+                        <div class="card-title">🛒 Live Plant Marketplace</div>
+                    </div>
+                    <p style="font-size:0.8rem; opacity:0.6; margin-bottom:15px;">Local SMEs bidding on your requirements:</p>
+                    <div class="marketplace-grid" style="display:block;">
+                        <!-- Supplier Bid 1 -->
+                        <div class="market-item" style="margin-bottom:10px;">
+                            <div class="badge-live">LIVE BID</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong>6T Excavator</strong>
+                                <span style="color:var(--gold)">R 450/hr</span>
+                            </div>
+                            <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); margin:5px 0;">Supplier: Joe's Plant Hire (Cape Flats)</div>
+                            <div style="font-size:0.7rem; color:var(--green);">Available: In 2 Hours</div>
+                            <button class="action-btn" style="width:100%; margin-top:10px; font-size:0.8rem;" onclick="showToast('Booking Confirmed: Joe\'s Plant Hire')">ACCEPT BID</button>
+                        </div>
+                        <!-- Supplier Bid 2 -->
+                        <div class="market-item">
+                            <div class="badge-live">LIVE BID</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong>Building Sand (10m3)</strong>
+                                <span style="color:var(--gold)">R 1,200</span>
+                            </div>
+                            <div style="font-size:0.8rem; color:rgba(255,255,255,0.5); margin:5px 0;">Supplier: M&S Aggregates</div>
+                            <button class="action-btn" style="width:100%; margin-top:10px; font-size:0.8rem;" onclick="showToast('Order Placed: M&S Aggregates')">ACCEPT BID</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: TENDERING -->
+            <div id="tenders" class="grid-container">
+                 <div class="card" style="grid-column: span 12;">
+                    <div class="card-header">
+                        <div class="card-title">📑 Tendering Engine</div>
+                        <button class="action-btn">Import New Tender (PDF)</button>
+                    </div>
+                    <div style="text-align:center; padding:50px;">
+                        <div style="font-size:4rem; color:var(--navy); text-shadow:0 0 2px var(--gold);">🤖</div>
+                        <h3>AI Estimation in Progress</h3>
+                        <p style="opacity:0.6; max-width:500px; margin:10px auto;">The Agents are currently parsing 450 pages of CESA documents for the "Stellenbosch University Res Upgrade". Pricing confidence: 94%.</p>
+                        <br>
+                        <div style="background:rgba(255,255,255,0.1); width:300px; height:6px; border-radius:3px; margin:0 auto; overflow:hidden;">
+                            <div style="background:var(--gold); width:75%; height:100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL FOR AI & FORMS -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle" style="color:var(--gold); font-family:'Cinzel'">Title</h2>
+                <button onclick="closeModal()" style="background:none; border:none; color:white; font-size:2rem; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content injected here -->
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn" onclick="closeModal()">Close / Acknowledge</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" style="position:fixed; bottom:30px; right:30px; background:var(--navy); border:1px solid var(--green); padding:15px 25px; border-radius:8px; display:none; z-index:2000; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+        <h4 style="color:var(--green); margin-bottom:5px;">System Success</h4>
+        <span id="toastMsg">Action completed.</span>
+    </div>
+
+    <script>
+        // --- DATA STATE ---
+        const projects = {
+            alpha: { name: "Midrand Residential", loc: "Gauteng", val: "R 145.2M", status: "Foundations (12%)" },
+            beta: { name: "Cape Harbour Tower", loc: "Cape Town CBD", val: "R 85.4M", status: "Structural (42%)" },
+            gamma: { name: "Stellies Earthworks", loc: "Stellenbosch", val: "R 12.8M", status: "Site Clearing (5%)" }
+        };
+
+        // --- NAVIGATION ---
+        function nav(tabId, el) {
+            document.querySelectorAll('.grid-container').forEach(d => d.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // --- PROJECT SELECTOR ---
+        function updateProject() {
+            const code = document.getElementById('projectSelect').value;
+            const p = projects[code];
+            const meta = document.getElementById('projectMeta');
+            meta.innerHTML = `
+                <div class="meta-item"><strong>Location:</strong> ${p.loc}</div>
+                <div class="meta-item"><strong>Value:</strong> ${p.val}</div>
+                <div class="meta-item"><strong>Status:</strong> ${p.status}</div>
+            `;
+            showToast(`Project Switched: ${p.name}`);
+        }
+
+        // --- MODAL SYSTEM ---
+        function openModal(title, content) {
+            document.getElementById('modalTitle').innerText = title;
+            // Check if content implies a form/placeholder
+            if(content.includes('Enter project')) {
+                 document.getElementById('modalBody').innerHTML = `
+                    <p style="margin-bottom:20px;">${content}</p>
+                    <input type="text" placeholder="Project Name" style="width:100%; padding:15px; background:rgba(0,0,0,0.2); border:1px solid #444; color:white; border-radius:6px; margin-bottom:10px;">
+                    <input type="text" placeholder="Budget (ZAR)" style="width:100%; padding:15px; background:rgba(0,0,0,0.2); border:1px solid #444; color:white; border-radius:6px; margin-bottom:10px;">
+                    <button class="action-btn" style="width:100%" onclick="closeModal(); showToast('New Project Created')">Initialize</button>
+                 `;
+            } else {
+                document.getElementById('modalBody').innerText = content;
+            }
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        // --- GEMINI AI INTEGRATION ---
+        async function askAI(agent, prompt) {
+            const modal = document.getElementById('modalOverlay');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            
+            modal.style.display = 'flex';
+            title.innerText = `${agent.toUpperCase()} ANALYZING...`;
+            body.innerHTML = `<div style="text-align:center; padding:40px;"><span class="loader"></span><br><br>Connecting to Neural Net...</div>`;
+
+            // Config
+            const apiKey = ""; // Insert API Key Here
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            // Context-Aware System Prompt with Afrikaans Intro/Outro instruction
+            const systemPrompt = `
+            You are '${agent}', a specialized AI agent in the i-Sultan Construction OS.
+            Role: Expert in construction, engineering, and South African contracting law.
+            Tone: Professional, brief, authoritative.
+            Instruction: Start your response with a short, professional greeting in Afrikaans (e.g. Goeiedag, Hallo).
+            Instruction: End your response with a short closing in Afrikaans (e.g. Groete, Sterkte).
+            Format: Use Markdown (bold headers, bullet points).
+            User Query: ${prompt}`;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ contents: [{ parts: [{ text: systemPrompt }] }] })
+                });
+                
+                const data = await response.json();
+                const text = data.candidates[0].content.parts[0].text;
+                
+                title.innerText = `${agent.toUpperCase()} REPORT`;
+                body.innerHTML = `<div class="ai-content">${marked.parse(text)}</div>`;
+                
+            } catch (e) {
+                body.innerHTML = `<p style="color:var(--red)">Connection Failed. Use offline protocols.</p>`;
+            }
+        }
+
+        // --- CHARTS & FEEDS ---
+        // Initialize Chart
+        const ctx = document.getElementById('financeChart').getContext('2d');
+        const grad = ctx.createLinearGradient(0,0,0,400);
+        grad.addColorStop(0, 'rgba(212, 175, 55, 0.4)');
+        grad.addColorStop(1, 'transparent');
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Cumulative Spend',
+                    data: [2.5, 5.1, 8.4, 12.5, 15.2, 18.9],
+                    borderColor: '#D4AF37',
+                    backgroundColor: grad,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display:false } }, y: { grid: { color: 'rgba(255,255,255,0.05)' } } } }
+        });
+
+        // Feed
+        const feedItems = [
+            { t: "Scout Agent", m: "Steel price drop alert (-2%) in WC.", time: "2m" },
+            { t: "Site Ops", m: "GVK Concrete checked in: 14 Staff.", time: "15m" },
+            { t: "Sentinel", m: "Wind warning: Crane Ops suspended.", time: "1h" },
+            { t: "Marketplace", m: "New Bid: Joe's Plant Hire (R450/hr).", time: "2h" }
+        ];
+        const feed = document.getElementById('liveFeed');
+        feedItems.forEach(i => {
+            feed.innerHTML += `
+                <div class="feed-item">
+                    <div style="font-weight:600; color:var(--gold)">${i.t} <span style="float:right; font-size:0.7rem; color:#aaa">${i.time}</span></div>
+                    <div style="font-size:0.85rem; margin-top:5px;">${i.m}</div>
+                </div>`;
+        });
+    </script>
+</body>
+</html>
