@@ -1,0 +1,63 @@
+# i-Sultan OS - Git Ignore Template
+# Rename this file to .gitignore
+
+# Environment Variables
+.env
+.env.local
+.env.production
+.env.development
+
+# API Keys (if stored separately)
+**/api-keys.json
+**/secrets.json
+
+# Node modules (if using npm)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Browser test recordings
+videos/
+screenshots/
+
+# Deployment files
+.vercel/
+.netlify/
+
+# Backup files
+*.bak
+*.backup
+
+# OS generated files
+Thumbs.db
+.DS_Store
+.Spotlight-V100
+.Trashes
