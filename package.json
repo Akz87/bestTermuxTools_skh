@@ -1,0 +1,31 @@
+{
+  "name": "i-sultan-os",
+  "version": "1.0.0",
+  "description": "i-Sultan OS — Construction Control Operating System. AI agents enforce the digital plan on the physical site.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "construction",
+    "project-management",
+    "ai-agents",
+    "procurement",
+    "JBCC",
+    "FIDIC",
+    "shadow-mode"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "express": "^4.21.0",
+    "uuid": "^10.0.0",
+    "multer": "^1.4.5-lts.1",
+    "node-cron": "^3.0.3",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
